@@ -1,0 +1,65 @@
+{
+ "title": "Which vans can go electric today?",
+ "desc": "Trip distances go in. The rule looks at the distance that covers 95 of 100 trips. Up to 300 km counts as ready. The page shows the result.",
+ "columns": [
+  "Fleet data",
+  "route-ready-viz",
+  "Fleet manager"
+ ],
+ "nodes": [
+  {
+   "id": "d",
+   "label": "Trip distances",
+   "sub": "one line per van",
+   "col": 0,
+   "row": 0,
+   "kind": "store"
+  },
+  {
+   "id": "r",
+   "label": "95 of 100 trips",
+   "sub": "up to 300 km?",
+   "col": 1,
+   "row": 0,
+   "kind": "gate"
+  },
+  {
+   "id": "y",
+   "label": "EV ready",
+   "sub": "can start now",
+   "col": 1,
+   "row": 1,
+   "kind": "self"
+  },
+  {
+   "id": "c",
+   "label": "Chart and cards",
+   "sub": "ready and not yet",
+   "col": 2,
+   "row": 0,
+   "kind": "human"
+  }
+ ],
+ "edges": [
+  {
+   "from": "d",
+   "to": "r",
+   "step": 1
+  },
+  {
+   "from": "r",
+   "to": "y",
+   "step": 2
+  },
+  {
+   "from": "y",
+   "to": "c",
+   "step": 3
+  }
+ ],
+ "steps": [
+  "A file lists the trip distances of every van",
+  "The rule: 95 of 100 trips are 300 km or less",
+  "Vans that pass are shown as ready"
+ ]
+}

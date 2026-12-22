@@ -1,114 +1,119 @@
+# route-ready-viz
 
-# Fleet Electrification Visualization
+Web page element that shows which vans in a fleet could be electric today, based on how far they drive.
 
-A visualization tool for analyzing fleet electrification readiness.
+**Status:** Prototype · **Authority:** `NONE` · **Owner:** UNKNOWN
 
-## Setup and Development
+![Animated diagram in 3 steps: 1 a file lists the trip distances of every van, 2 the rule: 95 of 100 trips are 300 km or less, 3 vans that pass are shown as ready](docs/assets/how-it-works.svg)
 
-### Prerequisites
-- Node.js (v14 or later)
-- npm or yarn
+<details><summary>The steps as text</summary><ol><li>A file lists the trip distances of every van</li><li>The rule: 95 of 100 trips are 300 km or less</li><li>Vans that pass are shown as ready</li></ol></details>
 
-### Installation
+## In 30 seconds
+
+- **What:** a chart and a card for every van, built from one JSON file.
+- **Why it matters:** fleet managers see at once where to start with electric vans.
+- **What it is not:** it plans no routes and knows no charging stops. The repo describes its sample data as simulated.
+
+## Agent card
+
+```yaml
+repo: VoltiaSK/route-ready-viz
+status: Prototype
+authority: NONE
+visibility: public
+canonical_repo: VoltiaSK/route-ready-viz
+stack: [Vite, React 18, TypeScript]
+entrypoints:
+  - src/App.tsx
+  - src/webComponents/index.ts
+run: npm run dev
+test: none, only npm run lint
+deploy: static files from npm run build, hosting UNKNOWN
+merge_to_default_deploys: unknown
+config: [vite.config.ts, vercel.json]
+consumes: [a JSON file with trip distances per van]
+produces: [web page, web component fleet-visualization]
+ask_first:
+  - changing the 300 km limit; it changes every result
+  - renaming the element or its data-url attribute; other pages may use them
+never:
+  - commit real number plates or customer data; this repo is public
+  - present the 92 percent figure as a measured result
+read_next:
+  - docs/EMBEDDING.md
+  - src/utils/dataFetcher.ts
+```
+
+## Quick start
+
+You need Node.js and npm. Commands come from `package.json`. They were not run for this README.
+
 ```bash
-# Install dependencies
 npm install
-```
-
-### Development
-```bash
-# Run development server
 npm run dev
+npm run lint
+npm run build                 # writes dist/, with fleet-visualization.js
 ```
 
-### Building the Project
-```bash
-# Build for production
-npm run build
-```
-
-## Generating Fleet Data
-
-To generate the template JSON file with 150 vehicles:
-
-```bash
-# Run the data generation script
-npx ts-node src/utils/generateTemplateJSON.ts
-```
-
-This will create a file at `public/fleetData.json` containing simulated vehicle data.
-
-## Deployment to Vercel
-
-### Setup
-
-1. Push your repository to GitHub
-2. Visit [vercel.com](https://vercel.com) and log in
-3. Click "New Project" and import your GitHub repository
-4. Configure the project:
-   - Framework Preset: Vite
-   - Build Command: `npm run build`
-   - Output Directory: `dist`
-5. Click "Deploy"
-
-## Embedding in Webflow
-
-### Method 1: Web Component (Recommended)
-
-1. After deployment, your Web Component will be available at:
-   ```
-   https://your-vercel-domain.com/fleet-visualization.js
-   ```
-
-2. In Webflow, add a new "Embed" element where you want the visualization
-3. Insert this code:
-
-   ```html
-   <script src="https://your-vercel-domain.com/fleet-visualization.js"></script>
-   <fleet-visualization style="width: 100%; height: 800px;"></fleet-visualization>
-   ```
-
-4. To use custom JSON data:
-
-   ```html
-   <script src="https://your-vercel-domain.com/fleet-visualization.js"></script>
-   <fleet-visualization data-url="https://example.com/your-vehicle-data.json" style="width: 100%; height: 800px;"></fleet-visualization>
-   ```
-
-### Method 2: iframe Embed
-
-If you prefer using an iframe:
+Then copy the whole `dist/` folder, because the script loads files from `assets/` next to it. Place the element on a page, as in [the embedding guide](docs/EMBEDDING.md):
 
 ```html
-<iframe src="https://your-vercel-domain.com" width="100%" height="800" frameborder="0" scrolling="no"></iframe>
+<script type="module" src="fleet-visualization.js"></script>
+<fleet-visualization data-url="/fleetData.json"></fleet-visualization>
 ```
 
-With custom data:
+What a merge to `main` causes is UNKNOWN from this repo.
 
-```html
-<iframe src="https://your-vercel-domain.com?dataUrl=https://example.com/your-vehicle-data.json" width="100%" height="800" frameborder="0" scrolling="no"></iframe>
+## Key concepts
+
+- **EV ready:** a van counts as ready if 95 of 100 trips are 300 km or shorter. `isVehicleEVReady` in [`dataFetcher.ts`](src/utils/dataFetcher.ts)
+- **Data format:** ten fields per van, all distances in km. [`VehicleData.ts`](src/types/VehicleData.ts)
+- **Web component:** works on any page, because its styles are kept apart. [`FleetVisualizationElement.ts`](src/webComponents/FleetVisualizationElement.ts)
+
+## Repo structure
+
+```text
+├── src/
+│   ├── components/        Chart, van cards, filters
+│   ├── hooks/             Loading and filtering
+│   ├── utils/             EV ready rule, sample data makers
+│   ├── types/             Data format
+│   └── webComponents/     The element for other pages
+├── public/                Sample data
+├── docs/EMBEDDING.md      How to embed, JSON format
+└── dist/                  Built files
 ```
 
-## JSON Data Format
+## Where it fits in the Wattiva ecosystem
 
-Your data should follow this format:
+A demo from Voltia, a company for electric fleets. It belongs to the fleet advice side, next to the Wattiva products for smart charging, and shares no code with them.
 
-```json
-{
-  "data": [
-    {
-      "depot": "SK",
-      "lorry": "7M73322",
-      "average_distance": 142,
-      "minimum_distance": 28,
-      "maximum_distance": 376,
-      "median_distance": 120,
-      "min_95_perc": 30,
-      "max_95_perc": 230,
-      "average_highway_distance": 85,
-      "median_highway": 72
-    }
-    // More vehicle entries...
-  ]
-}
+```mermaid
+flowchart LR
+  DATA["Trip data of a fleet"] --> SELF["route-ready-viz"]
+  SELF --> PAGE["Any web page"]
+  classDef self fill:#5B21B6,color:#fff
+  class SELF self
 ```
+
+| Repo | Direction | Contract | Evidence |
+|---|---|---|---|
+| none | none | Works alone, input is a JSON file | `src/types/VehicleData.ts` |
+
+## Open TODOs
+
+| Action | Size | Source |
+|---|---|---|
+| Calculate the share of routes from the data; it is a fixed demo value | M | `src/utils/dataFetcher.ts:179` |
+| Let the page set the 300 km limit | S | `src/utils/dataFetcher.ts:148` |
+| Remove debug messages from the browser console | S | `src/hooks/useFleetData.ts` |
+
+## Roadmap
+
+**Now:** nothing in progress found (0 open issues, 0 open pull requests).
+
+**Next:** nothing documented.
+
+**Later:** nothing documented.
+
+<sub>Verified against 3bffddf on 2026-12-22.</sub>
